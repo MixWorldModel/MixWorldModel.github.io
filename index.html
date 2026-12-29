@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MixWorld · Robotic World Models</title>
+<link rel="stylesheet" href="style.css">
+<header><nav><a class="brand" href="#top"><i></i>MixWorld</a><a href="#data">Data</a><a href="#method">Method</a><a href="#predictions">Predictions</a><a href="#results">Results</a></nav></header>
+<main id="top">
+<section class="hero">
+<h1>MixWorld</h1>
+<h2>Sim-and-Real Co-Training for Robotic World Models</h2>
+<div class="authors">Lei Huang<sup>1,2</sup> · Abhay Deshpande¹ · Samuel M. Bateman¹ · Edison Zhu¹<br>Muhammad Zubair Irshad³ · Sergey Zakharov³ · Zhengbo Zou² · Dhruv Shah¹</div>
+<small>¹ Princeton University &nbsp; ² Columbia University &nbsp; ³ Toyota Research Institute</small>
+<div class="institutions">
+<img src="media/princeton_logo.png" alt="Princeton University">
+<img src="media/columbia.png" alt="Columbia University">
+<img src="media/tri-light.png" alt="Toyota Research Institute">
+</div>
+</section>
+<section id="abstract">
+<h2>Abstract</h2>
+<p>Action-conditioned world models require training data spanning diverse interactions and camera viewpoints to generalize reliably, yet collecting such data at scale in the real world is challenging. Physics simulators offer a scalable alternative that can generate off-nominal interactions, such as retries and inter-object contacts, across diverse camera viewpoints. In this paper, we investigate whether large-scale simulation data can complement limited real-world data for training robotic world models.</p>
+<p>We present <strong>MixWorld</strong>, a family of world models jointly trained on real-world and simulated robot trajectories, where real-world data ground predictions in the deployment domain while simulation data expand coverage of off-nominal interactions and camera viewpoints.</p>
+<p>MixWorld improves video prediction quality, achieves higher overall WorldArena scores, and receives higher human preference scores than baselines across three real-world datasets. Compared with the base world model, MixWorld increases Spearman correlation in policy evaluation from 0.196 to 0.475 and increases average success rates under Best-of-N test-time search by 16.7 percentage points across four tasks.</p>
+</section>
+<figure style="margin:0 auto 48px">
+<div><img src="media/teaser.webp" alt="MixWorld overview showing real and simulated training data, action-conditioned predictions, policy evaluation and Best-of-N search"></div>
+</figure>
+<section id="data">
+<b>01 / Training data</b><h2>How do simulation and real-world data distributions differ?</h2>
+<p>DROID records human-teleoperated demonstrations in everyday settings using two external cameras and a wrist camera. The Franka Pick-and-Place subset of MolmoBot-Data simulates the DROID setup with a wider range of external camera viewpoints and interactions such as missed grasps and retries.</p>
+<small>Hover over or tap a numbered marker to play an episode from a nearby camera viewpoint. The pyramids show representative poses. Warmer colors indicate higher density within each dataset.</small>
+<div class="pair" id="scenes"></div>
+<h3>Off-nominal interactions in simulation</h3>
+<div class="trio" id="dynamics"></div>
+</section>
+<section id="method">
+<b>02 / Method</b><h2>Learning to predict future frames</h2>
+<figure>
+<picture>
+<source media="(prefers-reduced-motion: reduce)" srcset="media/shared.webp">
+<img id="shared-motion" src="media/shared-loop.webp" loading="lazy" style="margin-inline:auto" alt="Two robot arms merge as they carry a block, knock a ball aside and place the block on a target">
+</picture>
+<figcaption>Different appearances, shared dynamics</figcaption>
+</figure>
+<div class="flow"><div><strong>DROID</strong><strong>MolmoBot</strong></div><i></i><div>Action-Conditioned<br>World Model</div><i></i><div>Predicted<br>Future Frames</div></div>
+<div class="steps">
+<div><h3>Mix Trajectories</h3>We train world models on DROID and large-scale simulation data (MolmoBot). Simulation adds camera angles and interactions that are rare in real demonstrations.</div>
+<div><h3>Two Sim-and-Real Co-Training Strategies</h3>
+<div><strong>Naïve Mixing.</strong> We update all parameters of the denoiser and action encoder on mixed real and simulated trajectories.</div>
+<div style="margin-top:8px"><strong>LoRA Fine-Tuning.</strong> We freeze the pretrained denoiser and train low-rank attention adapters and the action encoder with an additional dynamics consistency loss.</div>
+</div>
+</div>
+<div><img src="media/method.webp" loading="lazy" alt="Training architecture showing action encoder, embedding mask, attention and latent predictions"></div>
+</section>
+<section id="predictions"><b>03 / Video prediction</b><h2>Evaluations across various metrics</h2>
+<h3>Video prediction quality</h3>
+<small>Arrows indicate the preferred direction. <strong>Bold</strong> and <u>underlined</u> scores mark first and second place as reported in the paper. WEAVER results are reported only for the wrist view.</small>
+<div class="metrics" tabindex="0" role="region" aria-label="Video prediction scores by evaluation set">
+<table><thead><tr><th rowspan="2">View</th><th rowspan="2">Model</th><th colspan="5" scope="colgroup">Eval Set 1 · Ctrl-World</th><th colspan="5" scope="colgroup">Eval Set 2 · WEAVER</th><th colspan="5" scope="colgroup">Our Evaluation Set</th></tr>
+<tr><th scope="col">PSNR ↑</th><th scope="col">SSIM ↑</th><th scope="col">LPIPS ↓</th><th scope="col">FID ↓</th><th scope="col">FVD ↓</th><th scope="col">PSNR ↑</th><th scope="col">SSIM ↑</th><th scope="col">LPIPS ↓</th><th scope="col">FID ↓</th><th scope="col">FVD ↓</th><th scope="col">PSNR ↑</th><th scope="col">SSIM ↑</th><th scope="col">LPIPS ↓</th><th scope="col">FID ↓</th><th scope="col">FVD ↓</th></tr></thead>
+<tbody>
+<tr><th rowspan="3">Exocentric</th><th scope="row">Ctrl-World</th><td>23.75</td><td>0.845</td><td>0.081</td><td>22.94</td><td>203.6</td><td>21.37</td><td>0.828</td><td>0.097</td><td><u>26.77</u></td><td>234.6</td><td>19.77</td><td>0.734</td><td>0.124</td><td>38.49</td><td>600.9</td></tr>
+<tr><th scope="row">Naïve Mix</th><td><u>24.71</u></td><td><u>0.859</u></td><td><u>0.073</u></td><td><u>21.92</u></td><td><u>195.2</u></td><td><strong>22.46</strong></td><td><strong>0.840</strong></td><td><strong>0.085</strong></td><td>27.19</td><td><u>234.4</u></td><td><strong>21.08</strong></td><td><strong>0.760</strong></td><td><strong>0.100</strong></td><td><strong>33.67</strong></td><td><strong>338.2</strong></td></tr>
+<tr><th scope="row">LoRA w/ DCL</th><td><strong>24.84</strong></td><td><strong>0.861</strong></td><td><strong>0.071</strong></td><td><strong>21.88</strong></td><td><strong>190.6</strong></td><td><u>22.37</u></td><td><u>0.839</u></td><td><u>0.087</u></td><td><strong>26.03</strong></td><td><strong>210.1</strong></td><td><u>20.55</u></td><td><u>0.751</u></td><td><u>0.107</u></td><td><u>34.65</u></td><td><u>391.5</u></td></tr>
+</tbody><tbody>
+<tr><th rowspan="4">Wrist</th><th scope="row">Ctrl-World</th><td>18.90</td><td>0.696</td><td>0.277</td><td>30.48</td><td>324.4</td><td><u>17.93</u></td><td>0.714</td><td>0.264</td><td><u>19.37</u></td><td>162.4</td><td>19.03</td><td>0.642</td><td>0.309</td><td>22.09</td><td><u>220.8</u></td></tr>
+<tr><th scope="row">WEAVER</th><td>17.50</td><td>0.640</td><td>0.332</td><td>41.88</td><td>561.9</td><td>17.23</td><td>0.682</td><td>0.296</td><td>25.20</td><td>222.9</td><td>18.42</td><td>0.583</td><td>0.361</td><td>50.12</td><td>478.5</td></tr>
+<tr><th scope="row">Naïve Mix</th><td><u>19.56</u></td><td><u>0.713</u></td><td><u>0.252</u></td><td><u>29.47</u></td><td><u>324.1</u></td><td><u>17.93</u></td><td><u>0.717</u></td><td><u>0.256</u></td><td>19.67</td><td><u>157.6</u></td><td><strong>20.30</strong></td><td><strong>0.674</strong></td><td><strong>0.273</strong></td><td><u>20.20</u></td><td>223.9</td></tr>
+<tr><th scope="row">LoRA w/ DCL</th><td><strong>19.60</strong></td><td><strong>0.713</strong></td><td><strong>0.247</strong></td><td><strong>29.24</strong></td><td><strong>310.3</strong></td><td><strong>18.16</strong></td><td><strong>0.722</strong></td><td><strong>0.253</strong></td><td><strong>18.71</strong></td><td><strong>150.5</strong></td><td><u>19.80</u></td><td><u>0.662</u></td><td><u>0.278</u></td><td><strong>20.08</strong></td><td><strong>218.7</strong></td></tr>
+</tbody>
+</table></div>
+<h3>WorldArena</h3>
+<small>Higher scores are better throughout. <strong>Bold</strong> and <u>underlined</u> values mark first and second place as reported in the paper.</small>
+<div class="metrics benchmark" tabindex="0" role="region" aria-label="WorldArena visual and motion quality and content consistency">
+<table aria-label="WorldArena visual and motion quality and content consistency"><thead><tr><th rowspan="2">Model</th><th colspan="3">Visual quality</th><th colspan="3">Motion quality</th><th colspan="3">Content consistency</th></tr><tr><th>Image<br>quality</th><th>Aesthetic<br>quality</th><th>JEPA<br>similarity</th><th>Dynamic<br>degree</th><th>Flow<br>score</th><th>Motion<br>smoothness</th><th>Subject<br>consistency</th><th>Background<br>consistency</th><th>Photometric<br>consistency</th></tr></thead><tbody>
+<tr><th scope="row">Ctrl-World</th><td>47.0</td><td>36.8</td><td>83.4</td><td>36.3</td><td>33.4</td><td><u>69.0</u></td><td>68.4</td><td>70.7</td><td>39.2</td></tr>
+<tr><th scope="row">Naïve Mix</th><td><strong>48.3</strong></td><td><u>36.9</u></td><td><u>86.5</u></td><td><strong>38.8</strong></td><td><u>33.8</u></td><td>68.9</td><td><strong>75.8</strong></td><td><strong>78.2</strong></td><td><strong>43.7</strong></td></tr>
+<tr><th scope="row">LoRA w/ DCL</th><td><u>48.1</u></td><td><strong>37.0</strong></td><td><strong>89.0</strong></td><td><u>38.5</u></td><td><strong>34.0</strong></td><td><strong>69.7</strong></td><td><u>74.3</u></td><td><u>76.8</u></td><td><u>41.6</u></td></tr>
+</tbody></table></div>
+<div class="metrics benchmark" tabindex="0" role="region" aria-label="WorldArena physics, geometry, control and overall score">
+<table aria-label="WorldArena physics, geometry, control and overall score"><thead><tr><th rowspan="2">Model</th><th colspan="2">Physics adherence</th><th colspan="2">3D accuracy</th><th colspan="2">Controllability</th><th rowspan="2">EWMScore ↑</th></tr><tr><th>Interaction<br>quality</th><th>Trajectory<br>accuracy</th><th>Depth<br>accuracy</th><th>Perspectivity</th><th>Instruction<br>following</th><th>Semantic<br>alignment</th></tr></thead><tbody>
+<tr><th scope="row">Ctrl-World</th><td>60.1</td><td>48.3</td><td>95.1</td><td>81.9</td><td>54.2</td><td>87.7</td><td>60.76</td></tr>
+<tr><th scope="row">Naïve Mix</th><td><strong>62.1</strong></td><td><strong>54.6</strong></td><td><strong>95.4</strong></td><td><strong>83.4</strong></td><td><u>57.1</u></td><td><strong>87.8</strong></td><td><strong>63.41</strong></td></tr>
+<tr><th scope="row">LoRA w/ DCL</th><td><u>61.9</u></td><td><u>53.0</u></td><td><u>95.1</u></td><td><u>83.0</u></td><td><strong>57.4</strong></td><td><u>87.7</u></td><td><u>63.13</u></td></tr>
+</tbody></table></div>
+<h3>Human preference</h3>
+<p>Both co-training strategies score higher than Ctrl-World on all three sets. The largest gains occur on our evaluation set, which includes missed grasps, object contacts and randomized viewpoints.</p>
+<div class="metrics benchmark" tabindex="0" role="region" aria-label="Human preference scores">
+<table aria-label="Human preference scores"><thead><tr><th>Model</th><th>Eval Set 1 · Ctrl-World</th><th>Eval Set 2 · WEAVER</th><th>Our Evaluation Set</th></tr></thead><tbody>
+<tr><th scope="row">Ctrl-World</th><td>989.9</td><td>985.6</td><td>872.5</td></tr>
+<tr><th scope="row">Naïve Mix</th><td><u>1004.3</u></td><td><strong>1017.2</strong></td><td><strong>1073.1</strong></td></tr>
+<tr><th scope="row">LoRA w/ DCL</th><td><strong>1005.7</strong></td><td><u>997.4</u></td><td><u>1054.4</u></td></tr>
+</tbody></table></div>
+<div id="comparison"></div>
+</section>
+<section id="results"><b>04 / Downstream tasks</b>
+<h3>Policy Evaluation</h3>
+<div class="policy-plot"><img src="media/policy.webp" loading="lazy" alt="Predicted versus real success rates for Ctrl-World and MixWorld"></div>
+<small>Each point represents a policy–task pair. Higher correlations and lower mean maximum rank violation indicate better agreement.</small>
+<h3>Test-Time Search (Best-of-N Selection)</h3>
+<p class="task-prompt">Pick up the green block and place it on the plate.</p>
+<div id="demo" class="pair"></div>
+<template id="rollout">
+<article>
+<h4></h4>
+<div class="strip"><div>Real observation<div class="before"></div></div><div>Four imagined futures<div class="candidates"></div></div><div>Real outcome<div class="outcome"><div class="after"></div></div></div></div>
+</article>
+</template>
+<div class="search-plot"><img src="media/search.webp" loading="lazy" alt="Success rates for four pick-and-place tasks and overall"></div>
+<small>30 trials per task per method. Error bars show 95% credible intervals.</small>
+</section>
+<section><b>05 / Ablation</b><h2>Disentangling improvement by introducing Simulation Data from Additional Training on real-robot data</h2>
+<ul class="arena-key" aria-label="WorldArena figure legend">
+<li><svg aria-hidden="true" viewBox="0 0 40 16" fill="#606976"><path d="M0 8H40" stroke="#606976" stroke-width="2" stroke-dasharray="5 3"/><path d="M20 1L27 8 20 15 13 8Z"/></svg>Ctrl-World</li>
+<li><svg aria-hidden="true" viewBox="0 0 40 16" fill="#356BC0"><rect y="7" width="40" height="2"/><circle cx="20" cy="8" r="6"/></svg>DROID-only</li>
+<li><svg aria-hidden="true" viewBox="0 0 40 16" fill="#D75A19"><rect y="7" width="40" height="2"/><rect x="14" y="2" width="12" height="12"/></svg>Naïve Mix</li>
+<li><svg aria-hidden="true" viewBox="0 0 40 16" fill="#00877C"><rect y="7" width="40" height="2"/><path d="M20 1L27 14H13Z"/></svg>LoRA w/ DCL</li>
+</ul>
+<div><img loading="lazy" src="media/arena.webp" alt="WorldArena metrics, dimensions and overall ranking after 70k steps"></div>
+</section>
+<footer>MixWorld &nbsp; / &nbsp; Princeton · Columbia · Toyota Research Institute <a href="#top">Back to top ↑</a></footer>
+</main>
+<script src="data.js"></script><script src="site.js"></script>
+</html>
