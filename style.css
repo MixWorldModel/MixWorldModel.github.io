@@ -49,6 +49,8 @@ section>small{text-align:center;text-wrap:balance}
 #data>small{margin-bottom:24px}
 p{max-width:var(--reading);margin:16px auto;text-wrap:pretty}
 #abstract{max-width:var(--reading);margin:auto;border:0;padding:24px 0 36px}
+#abstract .tldr{margin:0 auto 36px;padding:12px 20px;border-left:3px solid #F58025;background:#fff8f1;font-weight:500}
+#abstract .tldr strong:first-child{margin-right:.4em;color:#a94b06}
 #abstract h2{text-align:center}
 #abstract p{line-height:1.7}
 #abstract strong{color:#F58025}
