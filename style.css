@@ -21,7 +21,7 @@ section{padding:56px 0;border-top:1px solid #d4dcd7}
 .hero{text-align:center;padding:38px 0 32px;border:none}
 h1,h2,h3{font-weight:600;line-height:1.2;letter-spacing:-.028em;text-wrap:balance}
 h2{font-size:var(--heading);margin:10px auto 24px;text-align:center}
-h1{font-size:clamp(38px,4.3vw,52px);font-weight:700}
+h1{font-size:clamp(46px,5.4vw,66px);font-weight:700}
 h1{color:#F58025;letter-spacing:-.055em;margin:0}
 .steps{display:grid;grid-template-columns:1fr 2fr;gap:32px;margin-bottom:42px}
 .steps h3{margin:0 0 12px;text-align:left}
@@ -34,14 +34,14 @@ h1{color:#F58025;letter-spacing:-.055em;margin:0}
  #comparison{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px}
  #comparison>div:first-child{grid-column:1/-1}
 }
-.hero h2{font-size:clamp(22px,2.65vw,33px);margin:6px auto 22px}
-.hero .affiliations{display:flex;justify-content:center;flex-wrap:wrap;gap:2px 16px}
+.hero h2{font-size:clamp(25px,3.2vw,40px);margin:6px auto 22px}
+.hero .affiliations{font-size:clamp(15px,1.5vw,18px);display:flex;justify-content:center;flex-wrap:wrap;gap:2px 16px}
 .affiliations span{white-space:nowrap;color:inherit}
-.authors{font-size:clamp(16px,1.55vw,19px);text-wrap:balance}
-.institutions{display:grid;grid-template-columns:1fr 1.52fr 1.12fr;align-items:center;gap:6%;max-width:680px;margin:28px auto 0}
+.authors{font-size:clamp(17px,1.85vw,23px);text-wrap:balance}
+.institutions{display:grid;grid-template-columns:1fr 1.52fr 1.12fr;align-items:center;gap:6%;max-width:820px;margin:28px auto 0}
 .institutions img{height:auto;border-radius:0}
 @media(max-width:540px){
- .institutions{max-width:340px;grid-template-columns:1fr 1.45fr;gap:18px 24px}
+ .institutions{max-width:390px;grid-template-columns:1fr 1.45fr;gap:18px 24px}
  .institutions img:last-child{grid-column:1/-1;width:43%;justify-self:center}
 }
 small{color:#526361;display:block;margin:10px auto 0;max-width:var(--reading);font-size:clamp(14px,1.2vw,15px);line-height:1.5;text-wrap:pretty}
