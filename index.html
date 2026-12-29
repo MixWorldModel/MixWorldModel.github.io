@@ -10,7 +10,7 @@
 <h1>MixWorld</h1>
 <h2>Sim-and-Real Co-Training for Robotic World Models</h2>
 <div class="authors">Lei Huang<sup>1,2</sup> · Abhay Deshpande¹ · Samuel M. Bateman¹ · Edison Zhu¹<br>Muhammad Zubair Irshad³ · Sergey Zakharov³ · Zhengbo Zou² · Dhruv Shah¹</div>
-<small>¹ Princeton University &nbsp; ² Columbia University &nbsp; ³ Toyota Research Institute</small>
+<small class="affiliations"><span>¹ Princeton University</span><span>² Columbia University</span><span>³ Toyota Research Institute</span></small>
 <div class="institutions">
 <img src="media/princeton_logo.png" alt="Princeton University">
 <img src="media/columbia.png" alt="Columbia University">
@@ -27,22 +27,23 @@
 <div><img src="media/teaser.webp" alt="MixWorld overview showing real and simulated training data, action-conditioned predictions, policy evaluation and Best-of-N search"></div>
 </figure>
 <section id="data">
-<b>01 / Training data</b><h2>How do simulation and real-world data distributions differ?</h2>
+<b>01 / Training data</b><h2>How Do Simulation and Real-World Data Distributions Differ?</h2>
 <p>DROID records human-teleoperated demonstrations in everyday settings using two external cameras and a wrist camera. The Franka Pick-and-Place subset of MolmoBot-Data simulates the DROID setup with a wider range of external camera viewpoints and interactions such as missed grasps and retries.</p>
 <small>Hover over or tap a numbered marker to play an episode from a nearby camera viewpoint. The pyramids show representative poses. Warmer colors indicate higher density within each dataset.</small>
 <div class="pair" id="scenes"></div>
-<h3>Off-nominal interactions in simulation</h3>
+<h3>Off-Nominal Interactions in Simulation</h3>
 <div class="trio" id="dynamics"></div>
 </section>
 <section id="method">
-<b>02 / Method</b><h2>Learning to predict future frames</h2>
+<b>02 / Method</b><h2>Learning to Predict Future Frames</h2>
 <figure>
 <picture>
 <source media="(prefers-reduced-motion: reduce)" srcset="media/shared.webp">
 <img id="shared-motion" src="media/shared-loop.webp" loading="lazy" style="margin-inline:auto" alt="Two robot arms merge as they carry a block, knock a ball aside and place the block on a target">
 </picture>
-<figcaption>Different appearances, shared dynamics</figcaption>
+<figcaption>Different Appearances, Shared Dynamics</figcaption>
 </figure>
+<div style="margin-top:32px"><img src="media/method.webp" loading="lazy" alt="Training architecture showing action encoder, embedding mask, attention and latent predictions"></div>
 <div class="flow"><div><strong>DROID</strong><strong>MolmoBot</strong></div><i></i><div>Action-Conditioned<br>World Model</div><i></i><div>Predicted<br>Future Frames</div></div>
 <div class="steps">
 <div><h3>Mix Trajectories</h3>We train world models on DROID and large-scale simulation data (MolmoBot). Simulation adds camera angles and interactions that are rare in real demonstrations.</div>
@@ -51,10 +52,9 @@
 <div style="margin-top:8px"><strong>LoRA Fine-Tuning.</strong> We freeze the pretrained denoiser and train low-rank attention adapters and the action encoder with an additional dynamics consistency loss.</div>
 </div>
 </div>
-<div><img src="media/method.webp" loading="lazy" alt="Training architecture showing action encoder, embedding mask, attention and latent predictions"></div>
 </section>
-<section id="predictions"><b>03 / Video prediction</b><h2>Evaluations across various metrics</h2>
-<h3>Video prediction quality</h3>
+<section id="predictions"><b>03 / Video prediction</b><h2>Evaluations Across Various Metrics</h2>
+<h3>Video Prediction Quality</h3>
 <small>Arrows indicate the preferred direction. <strong>Bold</strong> and <u>underlined</u> scores mark first and second place as reported in the paper. WEAVER results are reported only for the wrist view.</small>
 <div class="metrics" tabindex="0" role="region" aria-label="Video prediction scores by evaluation set">
 <table><thead><tr><th rowspan="2">View</th><th rowspan="2">Model</th><th colspan="5" scope="colgroup">Eval Set 1 · Ctrl-World</th><th colspan="5" scope="colgroup">Eval Set 2 · WEAVER</th><th colspan="5" scope="colgroup">Our Evaluation Set</th></tr>
@@ -84,7 +84,7 @@
 <tr><th scope="row">Naïve Mix</th><td><strong>62.1</strong></td><td><strong>54.6</strong></td><td><strong>95.4</strong></td><td><strong>83.4</strong></td><td><u>57.1</u></td><td><strong>87.8</strong></td><td><strong>63.41</strong></td></tr>
 <tr><th scope="row">LoRA w/ DCL</th><td><u>61.9</u></td><td><u>53.0</u></td><td><u>95.1</u></td><td><u>83.0</u></td><td><strong>57.4</strong></td><td><u>87.7</u></td><td><u>63.13</u></td></tr>
 </tbody></table></div>
-<h3>Human preference</h3>
+<h3>Human Preference</h3>
 <p>Both co-training strategies score higher than Ctrl-World on all three sets. The largest gains occur on our evaluation set, which includes missed grasps, object contacts and randomized viewpoints.</p>
 <div class="metrics benchmark" tabindex="0" role="region" aria-label="Human preference scores">
 <table aria-label="Human preference scores"><thead><tr><th>Model</th><th>Eval Set 1 · Ctrl-World</th><th>Eval Set 2 · WEAVER</th><th>Our Evaluation Set</th></tr></thead><tbody>
@@ -99,6 +99,8 @@
 <div class="policy-plot"><img src="media/policy.webp" loading="lazy" alt="Predicted versus real success rates for Ctrl-World and MixWorld"></div>
 <small>Each point represents a policy–task pair. Higher correlations and lower mean maximum rank violation indicate better agreement.</small>
 <h3>Test-Time Search (Best-of-N Selection)</h3>
+<div class="search-plot"><img src="media/search.webp" loading="lazy" alt="Success rates for four pick-and-place tasks and overall"></div>
+<small>30 trials per task per method. Error bars show 95% credible intervals.</small>
 <p class="task-prompt">Pick up the green block and place it on the plate.</p>
 <div id="demo" class="pair"></div>
 <template id="rollout">
@@ -107,10 +109,8 @@
 <div class="strip"><div>Real observation<div class="before"></div></div><div>Four imagined futures<div class="candidates"></div></div><div>Real outcome<div class="outcome"><div class="after"></div></div></div></div>
 </article>
 </template>
-<div class="search-plot"><img src="media/search.webp" loading="lazy" alt="Success rates for four pick-and-place tasks and overall"></div>
-<small>30 trials per task per method. Error bars show 95% credible intervals.</small>
 </section>
-<section><b>05 / Ablation</b><h2>Disentangling improvement by introducing Simulation Data from Additional Training on real-robot data</h2>
+<section><b>05 / Ablation</b><h2>Disentangling Improvement by Introducing Simulation Data from Additional Training on Real-Robot Data</h2>
 <ul class="arena-key" aria-label="WorldArena figure legend">
 <li><svg aria-hidden="true" viewBox="0 0 40 16" fill="#606976"><path d="M0 8H40" stroke="#606976" stroke-width="2" stroke-dasharray="5 3"/><path d="M20 1L27 8 20 15 13 8Z"/></svg>Ctrl-World</li>
 <li><svg aria-hidden="true" viewBox="0 0 40 16" fill="#356BC0"><rect y="7" width="40" height="2"/><circle cx="20" cy="8" r="6"/></svg>DROID-only</li>

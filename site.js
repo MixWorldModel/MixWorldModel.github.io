@@ -120,7 +120,7 @@ function panel(id,label,name){
   $(id).append(fig)
   return fig.firstChild
 }
-const clips=['Missed grasp','Collision','Slip'].map((label,i)=>panel('dynamics',label,i+'-0'))
+const clips=['Missed Grasp','Collision','Slip'].map((label,i)=>panel('dynamics',label,i+'-0'))
 let tick=0
 setInterval(()=>{
   if(reduced||document.hidden)return
@@ -128,9 +128,9 @@ setInterval(()=>{
   clips.forEach((im,i)=>im.src=src(i+'-'+Math.min(tick,2)))
 },850)
 for (const [title, slides] of [
-  ['Interaction dynamics',['06','07']],
-  ['Randomized viewpoint',['13']],
-  ['Missed grasp',['10']]
+  ['Interaction Dynamics',['06','07']],
+  ['Randomized Viewpoint',['13']],
+  ['Missed Grasp',['10']]
 ]) {
   const heading=document.createElement('h3')
   heading.textContent=title
